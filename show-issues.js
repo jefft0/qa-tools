@@ -24,6 +24,7 @@ const gnolangMembers = [
     'jefft0',
     'jinoosss',
     'julienrbrt',
+    'junghoon-vans',
     'lbrown2007',
     'louis14448',
     'ltzmaxwell',
@@ -36,6 +37,7 @@ const gnolangMembers = [
     'thehowl',
     'Villaquiranm',
     'WaDadidou',
+    'wookja-0',
     'zxxma'];
     
 function main() {
