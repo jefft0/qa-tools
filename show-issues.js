@@ -62,7 +62,6 @@ function main() {
         console.log("             Oldest: " + oldest.toISOString().substring(0, 10));
     }
 
-    showNextAfterMainnetBeta();
     showGnoPRs();
 }
 
@@ -175,7 +174,6 @@ function showIssues(repo, header) {
                     String(Math.ceil(daysSinceUpdate)).padStart(2, ' ') + "d idle, " +
                     issue.comments + " cmts, " + user + ", " + issue.title);
         if (assignee && !bertyStaff.includes(assignee))
-          if (issue.number != 127) // temporary until resolved
           console.log("  WARNING: #" + issue.number + " is assigned to non staff member " + assignee);
         if (showBacklogOrDraft) {
             if (isBacklogOrDraft && isMoreInfoNeeded)
@@ -208,47 +206,6 @@ function showIssues(repo, header) {
     return { total: total, oldest: oldest}
 }
 
-
-function showNextAfterMainnetBeta() {
-    const repo = "gno";
-    console.log("\nNext After Mainnet Beta");
-
-    const issues = readJsonFile(repo + ".issues.json");
-
-    let total = 0;
-    let now = new Date();
-    let messages = [];
-    for (const issue of issues) {
-        // Follow https://github.com/gnolang/gno/milestones
-        if (!(issue.milestone && issue.milestone.html_url == "https://github.com/gnolang/gno/milestone/12"))
-            continue;
-
-        const isPullRequest = (issue.pull_request !== undefined);
-        const url = "https://github.com/" + "gnolang" + "/" + repo + (isPullRequest ? "/pull/" : "/issues/") + issue.number;
-
-        const user = issue.user.login;
-        const createdAt = new Date(issue.created_at);
-        const updatedAt = new Date(issue.updated_at);
-        const daysSinceUpdate = (now - updatedAt) / (1000 * 3600 * 24);
-        const assignee = (issue.assignee ? issue.assignee.login : null);
-        let message = String(Math.ceil(daysSinceUpdate)).padStart(3, ' ') + "d idle, " +
-            url + " ".repeat(4 - ("" + issue.number).length) + (isPullRequest ? "   " : " ") +
-            createdAt.toISOString().substring(0, 10) + ", " +
-            issue.comments + " cmts, " + user + ", " + issue.title;
-        if (assignee && !gnolangMembers.includes(assignee))
-          message += "\n  WARNING: #" + issue.number + " is assigned to non-member " + assignee;
-
-        messages.push(message);
-        ++total;
-    }
-
-    messages.sort();
-    for (const message of messages)
-        console.log(message);
-
-    console.log("\n Total: " + total);
-}
-
 function showGnoPRs() {
     const repo = "gno";
     console.log("\n" + repo);
@@ -270,22 +227,11 @@ function showGnoPRs() {
             continue;
         const url = "https://github.com/" + "gnolang" + "/" + repo + (isPullRequest ? "/pull/" : "/issues/") + issue.number;
 
-        let milestone = " ";
-        if (issue.milestone) {
-            // Follow https://github.com/gnolang/gno/milestones
-            if (issue.milestone.html_url == "https://github.com/gnolang/gno/milestone/14")
-                milestone = "MS1 ";
-            else if (issue.milestone.html_url == "https://github.com/gnolang/gno/milestone/12")
-                milestone = "MS2 ";
-            else if (issue.milestone.html_url == "https://github.com/gnolang/gno/milestone/13")
-                milestone = "MS3 ";
-        }
-
         const user = issue.user.login;
         const createdAt = new Date(issue.created_at);
         const updatedAt = new Date(issue.updated_at);
         let daysSinceUpdate = (now - updatedAt) / (1000 * 3600 * 24);
-        const message = url + " ".repeat(4 - ("" + issue.number).length) + " " + milestone +
+        const message = url + " ".repeat(4 - ("" + issue.number).length) + " " +
             createdAt.toISOString().substring(0, 10) + ", " +
             (isStale ? "STALE " : "") + String(Math.ceil(daysSinceUpdate)).padStart(2, ' ') + "d idle, " +
             issue.comments + " cmts, " + user + ", " + issue.title;
@@ -378,8 +324,6 @@ function showGnoPRs() {
             else
                 console.log("  WARNING: #" + issue.number + " doesn't have the 'review/triage-pending' label");
         }
-        if (milestone != " " && isStale)
-            console.log("  WARNING: #" + issue.number + " is stale but is on milestone " + milestone);
     }
 
     console.log("\n Total: " + total);
