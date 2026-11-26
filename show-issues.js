@@ -62,6 +62,7 @@ function main() {
         console.log("             Oldest: " + oldest.toISOString().substring(0, 10));
     }
 
+    showNonMemberAssignees();
     showGnoPRs();
 }
 
@@ -204,6 +205,44 @@ function showIssues(repo, header) {
     }
 
     return { total: total, oldest: oldest}
+}
+
+function showNonMemberAssignees() {
+    const repo = "gno";
+    console.log("\nNon-member assignees");
+
+    const issues = readJsonFile(repo + ".issues.json");
+
+    let total = 0;
+    let now = new Date();
+    let messages = [];
+    for (const issue of issues) {
+        const assignee = (issue.assignee ? issue.assignee.login : null);
+        if (!assignee || gnolangMembers.includes(assignee))
+            continue;
+
+        const isPullRequest = (issue.pull_request !== undefined);
+        const url = "https://github.com/" + "gnolang" + "/" + repo + (isPullRequest ? "/pull/" : "/issues/") + issue.number;
+
+        const user = issue.user.login;
+        const createdAt = new Date(issue.created_at);
+        const updatedAt = new Date(issue.updated_at);
+        const daysSinceUpdate = (now - updatedAt) / (1000 * 3600 * 24);
+        const isStale = hasLabel(issue, "Stale");
+        let message = assignee + "\t" + String(Math.ceil(daysSinceUpdate)).padStart(3, ' ') + "d idle, " +
+            url + " ".repeat(4 - ("" + issue.number).length) + (isPullRequest ? "   " : " ") +
+            createdAt.toISOString().substring(0, 10) + ", " + (isStale ? "STALE " : "") + 
+            user + ", " + issue.title;
+
+        messages.push(message);
+        ++total;
+    }
+
+    messages.sort();
+    for (const message of messages)
+        console.log(message);
+
+    console.log("\n Total: " + total);
 }
 
 function showGnoPRs() {
